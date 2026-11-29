@@ -24,7 +24,9 @@
 #include <stdexcept>
 #include <string>
 #include <type_traits>
+#if defined(__cpp_rtti) || defined(__GXX_RTTI) || defined(_CPPRTTI)
 #include <typeinfo>
+#endif
 #include <utility>
 #include <vector>
 
@@ -585,6 +587,11 @@ private:
   /// Comparing the mangled type names identifies the exact type, including its
   /// allocator, without depending on RTTI symbol identity. The backend-type
   /// string is deliberately not used: it is a convention, not a type contract.
+  ///
+  /// The type-name fallback is compiled only when RTTI is enabled. With
+  /// -fno-rtti (e.g. micro-ROS firmware builds), typeid is rejected as soon
+  /// as the header is parsed, so the fallback is skipped and this function
+  /// behaves exactly as it did before the fallback was added.
   template<typename A>
   static CpuBufferImpl<T, A> * as_cpu_impl(BufferImplBase<T> * impl) noexcept
   {
@@ -594,9 +601,11 @@ private:
     if (auto * cpu = dynamic_cast<CpuBufferImpl<T, A> *>(impl)) {
       return cpu;
     }
+#if defined(__cpp_rtti) || defined(__GXX_RTTI) || defined(_CPPRTTI)
     if (std::strcmp(typeid(*impl).name(), typeid(CpuBufferImpl<T, A>).name()) == 0) {
       return static_cast<CpuBufferImpl<T, A> *>(impl);
     }
+#endif
     return nullptr;
   }
 

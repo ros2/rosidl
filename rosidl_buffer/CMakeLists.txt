@@ -53,6 +53,16 @@ if(BUILD_TESTING)
     target_link_libraries(test_buffer ${PROJECT_NAME} ament_cmake_ros_core::ament_ros_cxx_standard)
   endif()
 
+  # Regression test for #1035: buffer.hpp must compile with -fno-rtti
+  # (micro-ROS firmware builds disable RTTI).
+  if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    ament_add_gtest(test_buffer_no_rtti test/test_buffer_no_rtti.cpp)
+    if(TARGET test_buffer_no_rtti)
+      target_link_libraries(test_buffer_no_rtti ${PROJECT_NAME} ament_cmake_ros_core::ament_ros_cxx_standard)
+      target_compile_options(test_buffer_no_rtti PRIVATE -fno-rtti)
+    endif()
+  endif()
+
   if(NOT WIN32)
     # Loaded with dlopen(RTLD_LOCAL) by test_buffer_dso. Hidden visibility keeps its
     # CpuBufferImpl RTTI separate from the test executable's.

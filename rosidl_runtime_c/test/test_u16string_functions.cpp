@@ -161,6 +161,10 @@ TEST(u16string_functions, equality_comparison) {
   EXPECT_FALSE(rosidl_runtime_c__U16String__are_equal(nullptr, &empty_string));
   EXPECT_TRUE(rosidl_runtime_c__U16String__are_equal(&empty_string, &empty_string));
 
+  // Zero-initialized strings have no data
+  const rosidl_runtime_c__U16String zero_string = {nullptr, 0, 0};
+  EXPECT_TRUE(rosidl_runtime_c__U16String__are_equal(&zero_string, &zero_string));
+
   EXPECT_FALSE(rosidl_runtime_c__U16String__are_equal(&empty_string, &foo_string));
   EXPECT_FALSE(rosidl_runtime_c__U16String__are_equal(&foo_string, &empty_string));
   EXPECT_TRUE(rosidl_runtime_c__U16String__are_equal(&foo_string, &foo_string));

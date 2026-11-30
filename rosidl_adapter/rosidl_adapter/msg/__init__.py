@@ -80,7 +80,7 @@ def to_idl_literal(idl_type: str, value: str) -> str:
 def string_to_idl_string_literal(string: str) -> str:
     """Convert string to character literal as described in IDL 4.2 section  7.2.6.3 ."""
     estr = string.encode().decode('unicode_escape')
-    estr = estr.replace('"', r'\"')
+    estr = estr.replace('"', r'\"').replace("'", r"\'")
     return '"{0}"'.format(estr)
 
 

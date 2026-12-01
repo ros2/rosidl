@@ -100,6 +100,23 @@ macro(rosidl_generate_interfaces target)
     endif()
   endforeach()
 
+  # check that the passed interface files are unique
+  # passing the same interface file (e.g. the same message) twice would
+  # otherwise only fail much later with a confusing redefinition error from
+  # the generated C/C++ code
+  set(_seen_interface_files "")
+  foreach(_tuple ${_interface_tuples})
+    string(REGEX REPLACE ":([^:]*)$" "/\\1" _abs_interface "${_tuple}")
+    get_filename_component(_interface_name "${_abs_interface}" NAME_WE)
+    if(_interface_name IN_LIST _seen_interface_files)
+      message(FATAL_ERROR
+        "rosidl_generate_interfaces() the passed interface file "
+        "'${_abs_interface}' results in a duplicate interface name "
+        "'${_interface_name}'. Each interface must be passed only once.")
+    endif()
+    list(APPEND _seen_interface_files "${_interface_name}")
+  endforeach()
+
   # stamp all interface files
   foreach(_tuple ${_interface_tuples})
     string(REGEX REPLACE ":([^:]*)$" "/\\1" _abs_interface "${_tuple}")

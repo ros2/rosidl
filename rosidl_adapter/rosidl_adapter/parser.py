@@ -87,6 +87,22 @@ VALID_MESSAGE_NAME_PATTERN: Final = re.compile('^[A-Z][A-Za-z0-9]*$')
 # VALID_MESSAGE_NAME_PATTERN = re.compile('^[A-Za-z][A-Za-z0-9]*$')
 VALID_CONSTANT_NAME_PATTERN: Final = re.compile('^[A-Z]([A-Z0-9_]?[A-Z0-9]+)*$')
 
+# IDL 4.2 reserved keywords that must not be used as field names because they
+# would produce invalid IDL files when a message is converted to IDL.
+# See https://www.omg.org/spec/IDL/4.2/PDF (page 29) for the full list.
+IDL_RESERVED_KEYWORDS = frozenset({
+    'abstract', 'any', 'attribute', 'boolean', 'case', 'char', 'component',
+    'consumes', 'const', 'context', 'custom', 'default', 'double', 'exception',
+    'enum', 'eventtype', 'factory', 'FALSE', 'finder', 'fixed', 'float',
+    'getraises', 'home', 'import', 'in', 'inout', 'interface', 'local',
+    'long', 'manages', 'module', 'multiple', 'native', 'Object', 'octet',
+    'oneway', 'out', 'primarykey', 'private', 'provides', 'public', 'publishes',
+    'raises', 'readonly', 'sequence', 'setraises', 'short', 'string', 'struct',
+    'supports', 'switch', 'TRUE', 'truncatable', 'typedef', 'typeid',
+    'typeprefix', 'union', 'unsigned', 'ValueBase', 'valuetype', 'void',
+    'wchar', 'wstring',
+})
+
 
 class InvalidSpecification(Exception):
     pass
@@ -140,7 +156,8 @@ def is_valid_field_name(name: str) -> bool:
         m = VALID_FIELD_NAME_PATTERN.match(name)
     except TypeError:
         raise InvalidResourceName(name)
-    return m is not None and m.group(0) == name
+    return m is not None and m.group(0) == name and \
+        name not in IDL_RESERVED_KEYWORDS
 
 
 def is_valid_message_name(name: str) -> bool:

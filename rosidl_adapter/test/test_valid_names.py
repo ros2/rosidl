@@ -39,6 +39,11 @@ def test_is_valid_field_name() -> None:
     for invalid_field_name in [
             '_foo', 'foo_', 'foo__bar', 'foo-bar']:
         assert not is_valid_field_name(invalid_field_name)
+    # IDL reserved keywords must not be allowed as field names, otherwise the
+    # generated IDL files are invalid (see ros2/rosidl#740).
+    for reserved_keyword in [
+            'sequence', 'string', 'interface', 'module', 'unsigned']:
+        assert not is_valid_field_name(reserved_keyword)
     with pytest.raises(InvalidResourceName):
         is_valid_field_name(None)  # type: ignore[arg-type]
 

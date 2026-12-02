@@ -60,7 +60,7 @@ if(BUILD_TESTING)
     # CpuBufferImpl RTTI separate from the test executable's.
     add_library(test_buffer_dso_plugin MODULE test/buffer_dso_plugin.cpp)
     target_link_libraries(test_buffer_dso_plugin PRIVATE
-      ${PROJECT_NAME} ament_cmake_ros_core::ament_ros_cxx_standard)
+      ${PROJECT_NAME})
     set_target_properties(test_buffer_dso_plugin PROPERTIES
       CXX_VISIBILITY_PRESET hidden
       VISIBILITY_INLINES_HIDDEN ON)
@@ -68,7 +68,7 @@ if(BUILD_TESTING)
     ament_add_gtest(test_buffer_dso test/test_buffer_dso.cpp)
     if(TARGET test_buffer_dso)
       target_link_libraries(test_buffer_dso
-        ${PROJECT_NAME} ament_cmake_ros_core::ament_ros_cxx_standard ${CMAKE_DL_LIBS})
+        ${PROJECT_NAME} ${CMAKE_DL_LIBS})
       target_compile_definitions(test_buffer_dso PRIVATE
         "BUFFER_DSO_PLUGIN_PATH=\"$<TARGET_FILE:test_buffer_dso_plugin>\"")
       add_dependencies(test_buffer_dso test_buffer_dso_plugin)

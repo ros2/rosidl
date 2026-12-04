@@ -2,6 +2,11 @@
 Changelog for package rosidl_cli
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+4.6.11 (2026-12-04)
+-------------------
+* Use POSIX IDL keys for type-description tuples on Windows (`#1023 <https://github.com/ros2/rosidl//issues/1023>`_) (`#1027 <https://github.com/ros2/rosidl//issues/1027>`_)
+* Contributors: mergify[bot]
+
 4.6.10 (2026-11-03)
 -------------------
 

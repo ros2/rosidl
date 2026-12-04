@@ -2,6 +2,9 @@
 Changelog for package rosidl_cmake
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+5.2.3 (2026-12-04)
+------------------
+
 5.2.2 (2026-11-03)
 ------------------
 * fix(rosidl_cmake): prevent typesupport lookup cache collisions (`#1007 <https://github.com/ros2/rosidl/issues/1007>`_)

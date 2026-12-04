@@ -2,6 +2,11 @@
 Changelog for package rosidl_buffer
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+5.2.3 (2026-12-04)
+------------------
+* rosidl_buffer: fix buffer CPU check failing across shared libs with libc++ (backport `#1030 <https://github.com/ros2/rosidl//issues/1030>`_) (`#1041 <https://github.com/ros2/rosidl//issues/1041>`_)
+* Contributors: mergify[bot]
+
 5.2.2 (2026-11-03)
 ------------------
 * Remove tests in rosidl_buffer for unconventional cases (`#969 <https://github.com/ros2/rosidl/issues/969>`_) (`#1020 <https://github.com/ros2/rosidl/issues/1020>`_)

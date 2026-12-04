@@ -18,6 +18,7 @@
 #include <rosidl_runtime_c/message_initialization.h>
 #include <rosidl_typesupport_introspection_c/message_introspection.h>
 
+#include <filesystem>
 #include <rcpputils/shared_library.hpp>
 #include <rosidl_runtime_cpp/message_initialization.hpp>
 #include <rosidl_typesupport_introspection_cpp/message_introspection.hpp>
@@ -220,7 +221,7 @@ bool is_message_type_member(const MemberDescriptorT * member_descriptor)
     typename introspection_traits<MessageT>::TypeSupportLibraryT;
   const auto & typesupport = introspection_traits<MessageT>::typesupport;
   rcpputils::SharedLibrary library{
-    rcpputils::get_platform_library_name(TypeSupportLibraryT::name)};
+    std::filesystem::path{rcpputils::get_platform_library_name(TypeSupportLibraryT::name)}};
   auto message_typesupport_fetch =
     reinterpret_cast<MessageTypeSupportFetchFunctionT>(
     library.get_symbol(typesupport.symbol));

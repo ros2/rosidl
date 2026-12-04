@@ -2,6 +2,11 @@
 Changelog for package rosidl_generator_type_description
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+5.3.3 (2026-12-04)
+------------------
+* Make type descriptions depend on the type descriptions they read (`#1018 <https://github.com/ros2/rosidl//issues/1018>`_)
+* Contributors: Bas Zalmstra
+
 5.3.2 (2026-11-03)
 ------------------
 * Use rosidl_find_package_idl() to find .idl file paths (`#1013 <https://github.com/ros2/rosidl/issues/1013>`_)

@@ -2,6 +2,9 @@
 Changelog for package rosidl_typesupport_interface
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+5.3.3 (2026-12-04)
+------------------
+
 5.3.2 (2026-11-03)
 ------------------
 * Remove ament_export_include_directories and ament_export_libraries calls (`#1011 <https://github.com/ros2/rosidl/issues/1011>`_)

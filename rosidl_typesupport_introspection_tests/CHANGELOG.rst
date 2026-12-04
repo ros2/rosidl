@@ -2,6 +2,12 @@
 Changelog for package rosidl_typesupport_introspection_tests
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+5.3.3 (2026-12-04)
+------------------
+* Use std::filesystem::path overloads from rcpputils (`#1042 <https://github.com/ros2/rosidl//issues/1042>`_)
+* Value-initialize C message fixtures in introspection tests (`#1034 <https://github.com/ros2/rosidl//issues/1034>`_)
+* Contributors: Michael Carroll
+
 5.3.2 (2026-11-03)
 ------------------
 * Use the SPDX identifier Apache-2.0 in license declarations (`#1003 <https://github.com/ros2/rosidl/issues/1003>`_)

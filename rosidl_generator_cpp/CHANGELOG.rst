@@ -2,6 +2,12 @@
 Changelog for package rosidl_generator_cpp
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+5.3.3 (2026-12-04)
+------------------
+* Add string_view for string constants postfixed with _VIEW (`#1029 <https://github.com/ros2/rosidl//issues/1029>`_)
+* Make type descriptions depend on the type descriptions they read (`#1018 <https://github.com/ros2/rosidl//issues/1018>`_)
+* Contributors: Alexis Tsogias, Bas Zalmstra
+
 5.3.2 (2026-11-03)
 ------------------
 * Remove custom ament_cppcheck usage. (`#1022 <https://github.com/ros2/rosidl/issues/1022>`_)

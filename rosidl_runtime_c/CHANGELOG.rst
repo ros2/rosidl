@@ -2,6 +2,11 @@
 Changelog for package rosidl_runtime_c
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+5.3.3 (2026-12-04)
+------------------
+* Compare zero-initialized strings without calling memcmp on null (`#1037 <https://github.com/ros2/rosidl//issues/1037>`_)
+* Contributors: Michael Carroll
+
 5.3.2 (2026-11-03)
 ------------------
 * Remove custom ament_cppcheck usage. (`#1022 <https://github.com/ros2/rosidl/issues/1022>`_)

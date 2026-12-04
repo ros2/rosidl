@@ -2,6 +2,9 @@
 Changelog for package rosidl_parser
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+5.3.3 (2026-12-04)
+------------------
+
 5.3.2 (2026-11-03)
 ------------------
 * rosidl_parser: pre-compile Lark grammar cache at build time using save/load (`#986 <https://github.com/ros2/rosidl/issues/986>`_)

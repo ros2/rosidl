@@ -2,6 +2,12 @@
 Changelog for package rosidl_cmake
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+5.3.3 (2026-12-04)
+------------------
+* Remove obsolete rosidl_generate_interfaces extension point check (`#1033 <https://github.com/ros2/rosidl//issues/1033>`_)
+* Remove deprecated rosidl_cmake Python module (`#1032 <https://github.com/ros2/rosidl//issues/1032>`_)
+* Contributors: Christophe Bedard
+
 5.3.2 (2026-11-03)
 ------------------
 * fix(rosidl_cmake): prevent typesupport lookup cache collisions (`#1006 <https://github.com/ros2/rosidl/issues/1006>`_)

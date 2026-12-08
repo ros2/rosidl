@@ -61,6 +61,14 @@ if(BUILD_TESTING)
       target_link_libraries(test_buffer_no_rtti ${PROJECT_NAME} ament_cmake_ros_core::ament_ros_cxx_standard)
       target_compile_options(test_buffer_no_rtti PRIVATE -fno-rtti)
     endif()
+
+    # Regression test for #1035: buffer.hpp must compile and work with
+    # -fno-exceptions, instantiating the members that used to throw.
+    ament_add_gtest(test_buffer_no_exceptions test/test_buffer_no_exceptions.cpp)
+    if(TARGET test_buffer_no_exceptions)
+      target_link_libraries(test_buffer_no_exceptions ${PROJECT_NAME} ament_cmake_ros_core::ament_ros_cxx_standard)
+      target_compile_options(test_buffer_no_exceptions PRIVATE -fno-exceptions)
+    endif()
   endif()
 
   if(NOT WIN32)

@@ -78,6 +78,13 @@ foreach(dep ${target_dependencies})
   endif()
 endforeach()
 
+# The generated code embeds the type descriptions of this package, which are
+# only generated at build time, so add them after the existence check
+foreach(_tuple ${${rosidl_generate_interfaces_TARGET}__DESCRIPTION_TUPLES})
+  string(REGEX REPLACE "^[^:]*:(.*)$" "\\1" _type_description_file "${_tuple}")
+  list(APPEND target_dependencies "${_type_description_file}")
+endforeach()
+
 get_target_property(_target_sources ${rosidl_generate_interfaces_TARGET} SOURCES)
 set(generator_arguments_file "${CMAKE_CURRENT_BINARY_DIR}/rosidl_generator_c__arguments.json")
 rosidl_write_generator_arguments(
@@ -173,6 +180,26 @@ target_link_libraries(${rosidl_generate_interfaces_TARGET}${_target_suffix} PUBL
   rosidl_runtime_c::rosidl_runtime_c
   rosidl_typesupport_interface::rosidl_typesupport_interface
   rcutils::rcutils)
+
+target_precompile_headers(${rosidl_generate_interfaces_TARGET}${_target_suffix}
+  PRIVATE
+    <assert.h>
+    <stdbool.h>
+    <stddef.h>
+    <stdint.h>
+    <stdlib.h>
+    <string.h>
+    <rcutils/allocator.h>
+    <rosidl_runtime_c/message_type_support_struct.h>
+    <rosidl_runtime_c/service_type_support_struct.h>
+    <rosidl_runtime_c/action_type_support_struct.h>
+    <rosidl_typesupport_interface/macros.h>
+)
+if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
+  # Required for ccache to cache compilations that consume a PCH under GCC.
+  target_compile_options(${rosidl_generate_interfaces_TARGET}${_target_suffix}
+    PRIVATE -fpch-preprocess)
+endif()
 add_dependencies(
   ${rosidl_generate_interfaces_TARGET}${_target_suffix}
   ${rosidl_generate_interfaces_TARGET}__rosidl_generator_type_description)
@@ -214,11 +241,6 @@ if(NOT rosidl_generate_interfaces_SKIP_INSTALL)
 endif()
 
 if(BUILD_TESTING AND rosidl_generate_interfaces_ADD_LINTER_TESTS)
-  find_package(ament_cmake_cppcheck REQUIRED)
-  ament_cppcheck(
-    TESTNAME "cppcheck_rosidl_generated_c"
-    "${_output_path}")
-
   find_package(ament_cmake_cpplint REQUIRED)
   get_filename_component(_cpplint_root "${_output_path}" DIRECTORY)
   ament_cpplint(

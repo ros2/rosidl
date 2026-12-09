@@ -82,6 +82,13 @@ foreach(dep ${target_dependencies})
   endif()
 endforeach()
 
+# The generated code embeds the type hashes of this package, which are only
+# generated at build time, so add them after the existence check
+foreach(_tuple ${${rosidl_generate_interfaces_TARGET}__DESCRIPTION_TUPLES})
+  string(REGEX REPLACE "^[^:]*:(.*)$" "\\1" _type_description_file "${_tuple}")
+  list(APPEND target_dependencies "${_type_description_file}")
+endforeach()
+
 set(generator_arguments_file "${CMAKE_CURRENT_BINARY_DIR}/rosidl_generator_cpp__arguments.json")
 rosidl_write_generator_arguments(
   "${generator_arguments_file}"
@@ -196,11 +203,6 @@ if(NOT rosidl_generate_interfaces_SKIP_INSTALL)
 endif()
 
 if(BUILD_TESTING AND rosidl_generate_interfaces_ADD_LINTER_TESTS)
-  find_package(ament_cmake_cppcheck REQUIRED)
-  ament_cppcheck(
-    TESTNAME "cppcheck_rosidl_generated_cpp"
-    "${_output_path}")
-
   find_package(ament_cmake_cpplint REQUIRED)
   get_filename_component(_cpplint_root "${_output_path}" DIRECTORY)
   ament_cpplint(

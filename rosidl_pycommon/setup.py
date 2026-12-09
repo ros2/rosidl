@@ -5,7 +5,7 @@ package_name = 'rosidl_pycommon'
 
 setup(
     name=package_name,
-    version='5.3.1',
+    version='5.3.3',
     packages=find_packages(exclude=['test']),
     data_files=[
         ('share/ament_index/resource_index/packages',
@@ -20,7 +20,7 @@ setup(
     maintainer='Aditya Pande, Brandon Ong, Dharini Dutia, Shane Loretz',
     maintainer_email='aditya.pande@openrobotics.org, brandon@openrobotics.org, dharini@openrobotics.org, sloretz@openrobotics.org',  # noqa: E501
     description='Common Python functions used by rosidl packages.',
-    license='Apache License, Version 2.0',
+    license='Apache-2.0',
     extras_require={
         'test': [
             'pytest',

@@ -2,7 +2,7 @@
 <?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
 <package format="3">
   <name>rosidl_buffer</name>
-  <version>5.3.1</version>
+  <version>5.3.3</version>
   <description>
     Core Buffer types and implementations for ROS2 native buffer feature.
     Provides Buffer container type with support for multiple memory backends (CPU, GPU, custom).
@@ -10,7 +10,7 @@
   
   <maintainer email="cyc@nvidia.com">CY Chen</maintainer>
   
-  <license>Apache License 2.0</license>
+  <license>Apache-2.0</license>
 
   <author email="cyc@nvidia.com">CY Chen</author>
 

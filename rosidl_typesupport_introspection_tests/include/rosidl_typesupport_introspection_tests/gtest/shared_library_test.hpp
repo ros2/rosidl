@@ -17,6 +17,7 @@
 
 #include <gtest/gtest.h>
 
+#include <filesystem>
 #include <string>
 
 #include <rcpputils/shared_library.hpp>
@@ -32,7 +33,7 @@ class SharedLibraryTest : public ::testing::Test
 {
 public:
   explicit SharedLibraryTest(const std::string & name)
-  : library_(rcpputils::get_platform_library_name(name))
+  : library_(std::filesystem::path{rcpputils::get_platform_library_name(name)})
   {
   }
 

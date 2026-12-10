@@ -29,11 +29,11 @@ extern "C" {
 typedef int rosidl_buffer_ret_t;
 /// The operation succeeded.
 #define ROSIDL_BUFFER_RET_OK 0
-/// The operation failed, for example because a backend could not copy its data.
+/// The buffer or its backend failed, for example to copy its data.
 #define ROSIDL_BUFFER_RET_ERROR 1
 /// Memory allocation failed.
 #define ROSIDL_BUFFER_RET_BAD_ALLOC 2
-/// An argument was NULL or an output was too small.
+/// An argument was NULL or an output was too small. Never reported for a backend failure.
 #define ROSIDL_BUFFER_RET_INVALID_ARGUMENT 3
 
 /// Throw std::runtime_error if the buffer is not CPU-backed.
@@ -100,13 +100,15 @@ rosidl_buffer_ret_t rosidl_buffer_uint8_get_size(const void * buffer_ptr, size_t
 
 /// Get the backend type of a buffer, for example "cpu".
 /**
- * `length` always receives the length of the type, without the terminating
- * null character, so a caller can retry with a larger array.
+ * When `backend_type` is too small, the call fails with
+ * ROSIDL_BUFFER_RET_INVALID_ARGUMENT and `length` still receives the length of
+ * the type, so a caller can retry with a larger array. `length` is not written
+ * when an argument is NULL or the backend fails.
  *
  * \param[in] buffer_ptr Opaque pointer to an rosidl::Buffer<uint8_t>.
  * \param[out] backend_type Array that receives the null-terminated type.
  * \param[in] capacity Size of `backend_type` in bytes.
- * \param[out] length Length of the type.
+ * \param[out] length Length of the type, without the terminating null character.
  * \return ROSIDL_BUFFER_RET_OK, or
  * \return ROSIDL_BUFFER_RET_INVALID_ARGUMENT if an argument is NULL or
  *   `capacity` is not larger than `length`, or
@@ -124,7 +126,7 @@ rosidl_buffer_ret_t rosidl_buffer_uint8_get_backend_type(
  * \param[in] capacity Size of `data` in bytes.
  * \return ROSIDL_BUFFER_RET_OK, or
  * \return ROSIDL_BUFFER_RET_INVALID_ARGUMENT if an argument is NULL or
- *   `capacity` is smaller than the buffer, or
+ *   `capacity` is smaller than the buffer; nothing is copied then, or
  * \return ROSIDL_BUFFER_RET_BAD_ALLOC, or
  * \return ROSIDL_BUFFER_RET_ERROR if the backend failed to copy its data.
  */

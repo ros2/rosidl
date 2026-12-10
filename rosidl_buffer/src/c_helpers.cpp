@@ -18,7 +18,6 @@
 #include <cstddef>
 #include <cstdint>
 #include <new>
-#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -34,6 +33,10 @@ const Uint8Buffer & as_buffer(const void * buffer_ptr)
 }
 
 /// Run `function` and turn any exception into a return code.
+/**
+ * The helpers check their own arguments before they call this, so an exception
+ * here comes from the buffer or its backend and is never an argument error.
+ */
 template<typename Function>
 rosidl_buffer_ret_t guarded(Function && function) noexcept
 {
@@ -41,8 +44,6 @@ rosidl_buffer_ret_t guarded(Function && function) noexcept
     return function();
   } catch (const std::bad_alloc &) {
     return ROSIDL_BUFFER_RET_BAD_ALLOC;
-  } catch (const std::invalid_argument &) {
-    return ROSIDL_BUFFER_RET_INVALID_ARGUMENT;
   } catch (...) {
     return ROSIDL_BUFFER_RET_ERROR;
   }
@@ -127,9 +128,21 @@ rosidl_buffer_ret_t rosidl_buffer_uint8_copy_to_cpu(
   }
   return guarded(
     [&]() {
-      const std::vector<uint8_t> values = as_buffer(buffer_ptr).to_vector();
-      if (values.size() > capacity || (!data && !values.empty())) {
+      const Uint8Buffer & buffer = as_buffer(buffer_ptr);
+      const size_t size = buffer.size();
+      if (size > capacity || (!data && size != 0)) {
         return ROSIDL_BUFFER_RET_INVALID_ARGUMENT;
+      }
+      if (size == 0) {
+        return ROSIDL_BUFFER_RET_OK;
+      }
+      if (buffer.get_backend_type() == "cpu") {
+        std::copy_n(buffer.data(), size, data);
+        return ROSIDL_BUFFER_RET_OK;
+      }
+      const std::vector<uint8_t> values = buffer.to_vector();
+      if (values.size() != size) {
+        return ROSIDL_BUFFER_RET_ERROR;
       }
       std::copy(values.begin(), values.end(), data);
       return ROSIDL_BUFFER_RET_OK;

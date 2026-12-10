@@ -144,6 +144,11 @@ TEST(TestCHelpers, are_equal_compares_content_across_backends) {
   EXPECT_EQ(
     rosidl_buffer_uint8_are_equal(&non_cpu, &different, &are_equal), ROSIDL_BUFFER_RET_OK);
   EXPECT_FALSE(are_equal);
+
+  std::array<uint8_t, 3> copy{1, 1, 1};
+  EXPECT_EQ(
+    rosidl_buffer_uint8_copy_to_cpu(&non_cpu, copy.data(), copy.size()), ROSIDL_BUFFER_RET_OK);
+  EXPECT_EQ(copy, (std::array<uint8_t, 3>{0, 0, 0}));
 }
 
 TEST(TestCHelpers, outputs_that_are_too_small_are_rejected) {
@@ -158,6 +163,12 @@ TEST(TestCHelpers, outputs_that_are_too_small_are_rejected) {
   std::array<uint8_t, 2> data{};
   EXPECT_EQ(
     rosidl_buffer_uint8_copy_to_cpu(&buffer, data.data(), data.size()),
+    ROSIDL_BUFFER_RET_INVALID_ARGUMENT);
+
+  // The capacity is checked before the backend is asked to copy.
+  Buffer<uint8_t> failing(std::make_unique<FailingBufferImpl>());
+  EXPECT_EQ(
+    rosidl_buffer_uint8_copy_to_cpu(&failing, data.data(), 1),
     ROSIDL_BUFFER_RET_INVALID_ARGUMENT);
 }
 

@@ -48,6 +48,15 @@ public:
   }
 };
 
+/// Backend that names itself "cpu" without being CPU storage.
+class CpuNamedBufferImpl : public NonCpuBufferImpl<uint8_t>
+{
+public:
+  using NonCpuBufferImpl<uint8_t>::NonCpuBufferImpl;
+
+  std::string get_backend_type() const override {return "cpu";}
+};
+
 std::string backend_type_of(const void * buffer)
 {
   std::array<char, 32> type{};
@@ -170,6 +179,19 @@ TEST(TestCHelpers, outputs_that_are_too_small_are_rejected) {
   EXPECT_EQ(
     rosidl_buffer_uint8_copy_to_cpu(&failing, data.data(), 1),
     ROSIDL_BUFFER_RET_INVALID_ARGUMENT);
+}
+
+// The backend name is a convention. Only the Buffer knows whether it has CPU
+// storage to read directly; everything else is copied through to_cpu().
+TEST(TestCHelpers, copy_to_cpu_does_not_trust_the_backend_name) {
+  Buffer<uint8_t> buffer(std::make_unique<CpuNamedBufferImpl>(3));
+  ASSERT_EQ(backend_type_of(&buffer), "cpu");
+  ASSERT_FALSE(buffer.is_cpu());
+
+  std::array<uint8_t, 3> copy{1, 1, 1};
+  EXPECT_EQ(
+    rosidl_buffer_uint8_copy_to_cpu(&buffer, copy.data(), copy.size()), ROSIDL_BUFFER_RET_OK);
+  EXPECT_EQ(copy, (std::array<uint8_t, 3>{0, 0, 0}));
 }
 
 TEST(TestCHelpers, backend_failures_become_return_codes) {

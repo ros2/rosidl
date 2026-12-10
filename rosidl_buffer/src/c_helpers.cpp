@@ -136,7 +136,7 @@ rosidl_buffer_ret_t rosidl_buffer_uint8_copy_to_cpu(
       if (size == 0) {
         return ROSIDL_BUFFER_RET_OK;
       }
-      if (buffer.get_backend_type() == "cpu") {
+      if (buffer.is_cpu()) {
         std::copy_n(buffer.data(), size, data);
         return ROSIDL_BUFFER_RET_OK;
       }

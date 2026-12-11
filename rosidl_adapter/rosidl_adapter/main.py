@@ -35,8 +35,7 @@ def _collect_msg_constants(package_name: str, non_idl_tuples: list) -> dict:
         constants = _parse_message_constants(
             package_name, msg_file.stem,
             msg_file.read_text(encoding='utf-8'))
-        if constants:
-            msg_constants[msg_file.stem] = constants
+        msg_constants[msg_file.stem] = constants
     return msg_constants
 
 

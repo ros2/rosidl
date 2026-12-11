@@ -16,7 +16,8 @@ import filecmp
 import json
 import pathlib
 
-import pytest
+from pytest import CaptureFixture
+from pytest import raises
 from rosidl_adapter.main import main
 from rosidl_cli.command.translate.api import translate
 
@@ -25,7 +26,7 @@ DATA_PATH = pathlib.Path(__file__).parent / 'data'
 
 
 def test_translation_extensions(tmp_path: pathlib.Path,
-                                capsys: pytest.CaptureFixture[str]) -> None:
+                                capsys: CaptureFixture[str]) -> None:
     # NOTE(hidmic): pytest and empy do not play along,
     # the latter expects some proxy will stay in sys.stdout
     # and the former insists in overwriting it
@@ -99,7 +100,7 @@ def test_missing_constant_in_message_without_constants(tmp_path: pathlib.Path) -
         'non_idl_tuples': [f'{tmp_path}:msg/UsesPresent.msg', f'{tmp_path}:msg/Present.msg'],
     }), encoding='utf-8')
 
-    with pytest.raises(
+    with raises(
         ValueError, match="constant 'MISSING' not defined in message type 'Present'"
     ):
         main([

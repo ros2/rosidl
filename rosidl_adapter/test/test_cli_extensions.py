@@ -13,9 +13,12 @@
 # limitations under the License.
 
 import filecmp
+import json
 import pathlib
 
 from pytest import CaptureFixture
+from pytest import raises
+from rosidl_adapter.main import main
 from rosidl_cli.command.translate.api import translate
 
 
@@ -85,3 +88,24 @@ def test_translation_extensions(tmp_path: pathlib.Path,
             DATA_PATH / 'action' / 'Test.expected.idl',
             shallow=False
         )
+
+
+def test_missing_constant_in_message_without_constants(tmp_path: pathlib.Path) -> None:
+    msg_dir = tmp_path / 'msg'
+    msg_dir.mkdir()
+    (msg_dir / 'Present.msg').write_text('int32 value\n', encoding='utf-8')
+    (msg_dir / 'UsesPresent.msg').write_text('int32 value Present::MISSING\n', encoding='utf-8')
+    arguments_file = tmp_path / 'arguments.json'
+    arguments_file.write_text(json.dumps({
+        'non_idl_tuples': [f'{tmp_path}:msg/UsesPresent.msg', f'{tmp_path}:msg/Present.msg'],
+    }), encoding='utf-8')
+
+    with raises(
+        ValueError, match="constant 'MISSING' not defined in message type 'Present'"
+    ):
+        main([
+            '--package-name', 'pkg',
+            '--arguments-file', str(arguments_file),
+            '--output-dir', str(tmp_path / 'idl'),
+            '--output-file', str(tmp_path / 'output.idls'),
+        ])

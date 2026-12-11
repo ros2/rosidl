@@ -27,3 +27,9 @@ See [documentation](https://docs.ros.org/en/rolling/ROS-Framework/client-librari
   * Generate the message type support for dynamic message construction in C
 * [rosidl_typesupport_introspection_cpp](./rosidl_typesupport_introspection_cpp)
   * Generate the message type support for dynamic message construction in C++
+
+## Constant references in message defaults
+
+The adapter resolves `MessageName::CONSTANT_NAME` only in `.msg` field defaults.
+The referenced message must be part of the same `rosidl_generate_interfaces` call in the current package.
+`string` and `wstring` defaults keep the reference as literal text, including in arrays.

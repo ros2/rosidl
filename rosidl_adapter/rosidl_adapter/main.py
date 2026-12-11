@@ -21,7 +21,7 @@ from typing import List
 
 
 from rosidl_adapter import convert_to_idl
-from rosidl_adapter.parser import parse_message_constants
+from rosidl_adapter.parser import _parse_message_constants
 
 
 def _collect_msg_constants(package_name: str, non_idl_tuples: list) -> dict:
@@ -32,7 +32,7 @@ def _collect_msg_constants(package_name: str, non_idl_tuples: list) -> dict:
         if msg_file.suffix != '.msg':
             continue
 
-        constants = parse_message_constants(
+        constants = _parse_message_constants(
             package_name, msg_file.stem,
             msg_file.read_text(encoding='utf-8'))
         if constants:

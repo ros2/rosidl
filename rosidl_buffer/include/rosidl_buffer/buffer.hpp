@@ -17,6 +17,7 @@
 
 #include <algorithm>
 #include <cstddef>
+#include <cstdlib>
 #include <cstring>
 #include <initializer_list>
 #include <iterator>
@@ -24,7 +25,9 @@
 #include <stdexcept>
 #include <string>
 #include <type_traits>
+#if defined(__cpp_rtti) || defined(__GXX_RTTI) || defined(_CPPRTTI)
 #include <typeinfo>
+#endif
 #include <utility>
 #include <vector>
 
@@ -70,7 +73,7 @@ public:
   explicit Buffer(std::unique_ptr<BufferImplBase<T>> impl)
   {
     if (!impl) {
-      throw std::invalid_argument("Buffer implementation must not be null");
+      fail_invalid_argument("Buffer implementation must not be null");
     }
     set_impl(std::move(impl));
   }
@@ -510,9 +513,9 @@ public:
         return std::vector<T, Allocator>(src.begin(), src.end());
       }
     }
-    throw std::runtime_error(
-            "to_cpu() for backend '" + impl_->get_backend_type() +
-            "' did not return a CpuBufferImpl compatible with this Buffer's allocator.");
+    fail_runtime_error(
+      "to_cpu() for backend '" + impl_->get_backend_type() +
+      "' did not return a CpuBufferImpl compatible with this Buffer's allocator.");
   }
 
   // ========== Comparison Operators ==========
@@ -550,23 +553,51 @@ public:
   BufferImplBase<T> * get_impl() {return impl_.get();}
 
   /// Throw exception if not CPU backend.
-  /// @throws std::runtime_error if backend is not CPU.
+  /// @throws std::runtime_error if backend is not CPU. When exceptions are
+  /// disabled (-fno-exceptions, e.g. micro-ROS firmware builds), aborts
+  /// instead of returning, so callers never dereference a null CPU impl.
   void throw_if_not_cpu_backend() const
   {
     if (!cpu_impl_) {
       const std::string backend_type = impl_->get_backend_type();
       if (backend_type == "cpu") {
-        throw std::runtime_error(
-                "Operation requires CPU backend. The backend reports 'cpu', but its "
-                "implementation is not a CpuBufferImpl with this Buffer's allocator type.");
+        fail_runtime_error(
+          "Operation requires CPU backend. The backend reports 'cpu', but its "
+          "implementation is not a CpuBufferImpl with this Buffer's allocator type.");
       }
-      throw std::runtime_error(
-              "Operation requires CPU backend. Current backend: " + backend_type +
-              ". Use to_vector() for explicit conversion to CPU.");
+      fail_runtime_error(
+        "Operation requires CPU backend. Current backend: " + backend_type +
+        ". Use to_vector() for explicit conversion to CPU.");
     }
   }
 
 private:
+  /// Report a fatal usage error: throw when exceptions are enabled, abort
+  /// when they are disabled (-fno-exceptions). Returning normally would let
+  /// callers dereference a null cpu_impl_, so fail-fast is the only safe
+  /// fallback. The throw statements themselves must be preprocessor-guarded:
+  /// a throw anywhere in an instantiated template is rejected by
+  /// -fno-exceptions builds even if it is never reached at runtime.
+  [[noreturn]] static void fail_invalid_argument(const char * message)
+  {
+#if defined(__cpp_exceptions) || defined(__EXCEPTIONS) || defined(_CPPUNWIND)
+    throw std::invalid_argument(message);
+#else
+    (void)message;
+    std::abort();
+#endif
+  }
+
+  [[noreturn]] static void fail_runtime_error(const std::string & message)
+  {
+#if defined(__cpp_exceptions) || defined(__EXCEPTIONS) || defined(_CPPUNWIND)
+    throw std::runtime_error(message);
+#else
+    (void)message;
+    std::abort();
+#endif
+  }
+
   /// Unique pointer for proper ownership and value semantics.
   /// The implementation is the sole source of truth for the backend type.
   std::unique_ptr<BufferImplBase<T>> impl_;
@@ -585,6 +616,11 @@ private:
   /// Comparing the mangled type names identifies the exact type, including its
   /// allocator, without depending on RTTI symbol identity. The backend-type
   /// string is deliberately not used: it is a convention, not a type contract.
+  ///
+  /// The type-name fallback is compiled only when RTTI is enabled. With
+  /// -fno-rtti (e.g. micro-ROS firmware builds), typeid is rejected as soon
+  /// as the header is parsed, so the fallback is skipped and this function
+  /// behaves exactly as it did before the fallback was added.
   template<typename A>
   static CpuBufferImpl<T, A> * as_cpu_impl(BufferImplBase<T> * impl) noexcept
   {
@@ -594,9 +630,11 @@ private:
     if (auto * cpu = dynamic_cast<CpuBufferImpl<T, A> *>(impl)) {
       return cpu;
     }
+#if defined(__cpp_rtti) || defined(__GXX_RTTI) || defined(_CPPRTTI)
     if (std::strcmp(typeid(*impl).name(), typeid(CpuBufferImpl<T, A>).name()) == 0) {
       return static_cast<CpuBufferImpl<T, A> *>(impl);
     }
+#endif
     return nullptr;
   }
 

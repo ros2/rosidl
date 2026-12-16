@@ -2,6 +2,11 @@
 Changelog for package rosidl_pycommon
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+* Deprecate rosidl_pycommon.interface_base_classes (`#1044 <https://github.com/ros2/rosidl/issues/1044>`_)
+* Contributors: Chris Lalancette
+
 5.3.3 (2026-12-04)
 ------------------
 

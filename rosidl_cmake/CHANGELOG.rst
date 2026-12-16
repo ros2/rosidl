@@ -2,6 +2,9 @@
 Changelog for package rosidl_cmake
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+
 5.3.3 (2026-12-04)
 ------------------
 * Remove obsolete rosidl_generate_interfaces extension point check (`#1033 <https://github.com/ros2/rosidl//issues/1033>`_)

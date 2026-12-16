@@ -2,6 +2,9 @@
 Changelog for package rosidl_runtime_c
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+
 5.3.3 (2026-12-04)
 ------------------
 * Compare zero-initialized strings without calling memcmp on null (`#1037 <https://github.com/ros2/rosidl//issues/1037>`_)

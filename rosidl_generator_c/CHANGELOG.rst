@@ -2,6 +2,9 @@
 Changelog for package rosidl_generator_c
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+
 5.3.3 (2026-12-04)
 ------------------
 * Make type descriptions depend on the type descriptions they read (`#1018 <https://github.com/ros2/rosidl//issues/1018>`_)

@@ -2,6 +2,11 @@
 Changelog for package rosidl_buffer
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+* Add C helpers that report rosidl::Buffer errors by return code (`#1045 <https://github.com/ros2/rosidl/issues/1045>`_)
+* Contributors: Yuankun Zhu
+
 5.3.3 (2026-12-04)
 ------------------
 * rosidl_buffer: preserve CPU backend across RTLD_LOCAL DSO boundaries (`#1030 <https://github.com/ros2/rosidl//issues/1030>`_)

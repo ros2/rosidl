@@ -1173,6 +1173,7 @@ TEST(TestBufferCpuDetection, non_cpu_impl_named_cpu_is_not_cpu) {
   Buffer<int> buffer(std::make_unique<CpuNamedBufferImpl<int>>(std::vector<int>{1, 2, 3}));
 
   EXPECT_EQ("cpu", buffer.get_backend_type());
+  EXPECT_FALSE(buffer.is_cpu());
   EXPECT_EQ(3u, buffer.size());
   EXPECT_THROW(buffer.push_back(4), std::runtime_error);
   EXPECT_THROW(buffer[0], std::runtime_error);
@@ -1190,6 +1191,7 @@ TEST(TestBufferCpuDetection, explicit_cpu_impl_is_cpu) {
   impl->get_storage().assign(2, 5);
   Buffer<int, TaggedAllocator<int>> buffer(std::move(impl));
 
+  EXPECT_TRUE(buffer.is_cpu());
   EXPECT_NO_THROW(buffer.push_back(6));
   EXPECT_EQ(3u, buffer.size());
 

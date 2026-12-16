@@ -543,6 +543,11 @@ public:
     return impl_->get_backend_type();
   }
 
+  /// Whether the elements are in this Buffer's own CPU storage.
+  /// True exactly when data() and the other direct-access members do not throw.
+  /// A backend that only names itself "cpu" is not CPU storage.
+  bool is_cpu() const noexcept {return cpu_impl_ != nullptr;}
+
   /// Get the implementation pointer (read-only).
   const BufferImplBase<T> * get_impl() const {return impl_.get();}
 

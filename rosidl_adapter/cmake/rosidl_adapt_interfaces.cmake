@@ -60,7 +60,7 @@ function(rosidl_adapt_interfaces idl_var arguments_file)
       "execute_process(${cmd_str}) returned error code ${result}:\n${error}")
   endif()
 
-  file(STRINGS "${idl_output}" idl_tuples)
+  file(STRINGS "${idl_output}" idl_tuples ENCODING UTF-8)
 
   set(${idl_var} ${idl_tuples} PARENT_SCOPE)
 endfunction()

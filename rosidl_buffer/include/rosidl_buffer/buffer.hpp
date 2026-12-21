@@ -612,6 +612,12 @@ private:
     cpu_impl_ = as_cpu_impl<Allocator>(impl_.get());
   }
 
+  void set_impl(std::unique_ptr<CpuBufferImpl<T, Allocator>> impl) noexcept
+  {
+    cpu_impl_ = impl.get();
+    impl_ = std::move(impl);
+  }
+
   /// Get CPU implementation (assumes throw_if_not_cpu_backend() was called)
   CpuBufferImpl<T, Allocator> * get_cpu_impl() const
   {

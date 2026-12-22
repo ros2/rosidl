@@ -8,7 +8,6 @@ endif()
 # Find dependencies
 find_package(ament_cmake REQUIRED)
 find_package(ament_cmake_ros_core REQUIRED)
-find_package(rosidl_buffer REQUIRED)
 find_package(rosidl_buffer_backend REQUIRED)
 find_package(rmw REQUIRED)
 find_package(rosidl_runtime_cpp REQUIRED)
@@ -64,6 +63,7 @@ if(BUILD_TESTING)
   ament_lint_auto_find_test_dependencies()
 
   find_package(ament_cmake_gtest REQUIRED)
+  find_package(rosidl_buffer REQUIRED)
 
   # Test backend registry and dummy backend (direct instantiation, not via pluginlib)
   ament_add_gtest(test_buffer_backend_registry

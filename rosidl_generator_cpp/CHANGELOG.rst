@@ -2,6 +2,9 @@
 Changelog for package rosidl_generator_cpp
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+
 5.4.0 (2026-12-16)
 ------------------
 * Only include buffer__traits.hpp when a message uses rosidl::Buffer (`#983 <https://github.com/ros2/rosidl/issues/983>`_)

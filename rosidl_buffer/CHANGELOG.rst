@@ -2,6 +2,13 @@
 Changelog for package rosidl_buffer
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+* Add C helpers that report rosidl::Buffer errors by return code (`#1045 <https://github.com/ros2/rosidl/issues/1045>`_) (`#1046 <https://github.com/ros2/rosidl/issues/1046>`_)
+  (cherry picked from commit 401026a3174dd52f18f85552cc6532ab8b808091)
+  Co-authored-by: Yuankun Zhu <113960800+yuanknv@users.noreply.github.com>
+* Contributors: mergify[bot]
+
 5.2.3 (2026-12-04)
 ------------------
 * rosidl_buffer: fix buffer CPU check failing across shared libs with libc++ (backport `#1030 <https://github.com/ros2/rosidl//issues/1030>`_) (`#1041 <https://github.com/ros2/rosidl//issues/1041>`_)

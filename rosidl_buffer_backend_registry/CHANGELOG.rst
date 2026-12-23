@@ -2,6 +2,9 @@
 Changelog for package rosidl_buffer_backend_registry
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+
 5.2.3 (2026-12-04)
 ------------------
 

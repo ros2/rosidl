@@ -3,7 +3,7 @@ from setuptools import setup
 
 setup(
     name='rosidl_cli',
-    version='5.4.0',
+    version='5.4.1',
     packages=find_packages(exclude=['test']),
     extras_require={
         'completion': ['argcomplete'],

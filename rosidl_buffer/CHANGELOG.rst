@@ -2,8 +2,8 @@
 Changelog for package rosidl_buffer
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+5.4.1 (2026-12-23)
+------------------
 * Fix -Wnull-dereference warning in rosidl::Buffer CPU constructors (`#1047 <https://github.com/ros2/rosidl/issues/1047>`_)
 * Contributors: Wiktor Bajor
 

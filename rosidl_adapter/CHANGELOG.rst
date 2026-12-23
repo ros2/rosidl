@@ -2,8 +2,8 @@
 Changelog for package rosidl_adapter
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+5.4.1 (2026-12-23)
+------------------
 * Read the adapter's .idls file as UTF-8 so non-ASCII build paths work (`#1043 <https://github.com/ros2/rosidl/issues/1043>`_)
 * Contributors: Andrea Gritti
 

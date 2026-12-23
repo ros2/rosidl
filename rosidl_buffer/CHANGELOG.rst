@@ -2,8 +2,8 @@
 Changelog for package rosidl_buffer
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+5.2.4 (2026-12-23)
+------------------
 * Add C helpers that report rosidl::Buffer errors by return code (`#1045 <https://github.com/ros2/rosidl/issues/1045>`_) (`#1046 <https://github.com/ros2/rosidl/issues/1046>`_)
   (cherry picked from commit 401026a3174dd52f18f85552cc6532ab8b808091)
   Co-authored-by: Yuankun Zhu <113960800+yuanknv@users.noreply.github.com>

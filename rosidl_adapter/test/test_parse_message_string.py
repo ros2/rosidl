@@ -71,3 +71,34 @@ def test_parse_message_string() -> None:
     with pytest.raises(ValueError) as e:
         parse_message_string('pkg', 'Foo', 'bool FOO=1\nbool FOO=1')
     assert 'FOO' in str(e.value)
+
+
+def test_constant_references_in_defaults() -> None:
+    msg_spec = parse_message_string(
+        'pkg', 'Foo',
+        'int32 count Limits::MAX_COUNT\nint32[2] counts [0, Limits::MAX_COUNT]',
+        msg_constants={'Limits': {'MAX_COUNT': 10}})
+
+    assert msg_spec.fields[0].default_value == 10
+    assert msg_spec.fields[1].default_value == [0, 10]
+
+
+@pytest.mark.parametrize(('field', 'error'), [
+    ('int32 count Missing::MAX_COUNT', "message type 'Missing' not found"),
+    ('int32[2] counts [0, Limits::UNKNOWN]',
+     "constant 'UNKNOWN' not defined in message type 'Limits'"),
+])
+def test_unknown_constant_reference(field: str, error: str) -> None:
+    with pytest.raises(ValueError, match=error):
+        parse_message_string(
+            'pkg', 'Foo', field, msg_constants={'Limits': {'MAX_COUNT': 10}})
+
+
+def test_constant_reference_text_in_string_defaults() -> None:
+    msg_spec = parse_message_string(
+        'pkg', 'Foo',
+        'string value "Labels::TITLE"\nwstring[1] values ["Labels::TITLE"]',
+        msg_constants={'Labels': {'TITLE': 'title'}})
+
+    assert msg_spec.fields[0].default_value == 'Labels::TITLE'
+    assert msg_spec.fields[1].default_value == ['Labels::TITLE']

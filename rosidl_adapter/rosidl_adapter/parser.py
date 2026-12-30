@@ -506,7 +506,7 @@ def parse_message_string(pkg_name: str, msg_name: str,
             # file-level comments stop at the first empty line
             continue
 
-        index = line.find(COMMENT_DELIMITER)
+        index = find_comment_start(line)
 
         # comment
         comment = None
@@ -547,7 +547,9 @@ def parse_message_string(pkg_name: str, msg_name: str,
             print('Error with:', pkg_name, msg_name, line, file=sys.stderr)
             raise InvalidFieldDefinition(line)
         index = rest.find(CONSTANT_SEPARATOR)
-        if index == -1:
+        # the name of a constant is a single word,
+        # a separator after a second word is part of a default value
+        if index == -1 or ' ' in rest[:index].rstrip():
             # line contains a field
             field_name, _, default_value_string = rest.partition(' ')
             optional_default_value_string: Optional[str] = default_value_string.lstrip()
@@ -593,6 +595,34 @@ def parse_message_string(pkg_name: str, msg_name: str,
         process_comments(constant)
 
     return msg
+
+
+def find_comment_start(line: str) -> int:
+    """
+    Find the comment delimiter which starts the comment of a line.
+
+    A comment delimiter within a quoted string value is part of that value.
+
+    :param line: a line of a message, service or action definition
+    :returns: the index of the comment delimiter, -1 if the line has no comment
+    """
+    quote = None
+    for index, char in enumerate(line):
+        if quote is None:
+            if char == COMMENT_DELIMITER:
+                return index
+            # a quote only opens a string value at the beginning of a value
+            if char in ('"', "'") and line[index - 1:index] in (' ', '=', '[', ','):
+                quote = char
+        elif char == quote and line[index - 1] != '\\':
+            if line[index + 1:index + 2] not in ('', ' ', ',', ']', COMMENT_DELIMITER):
+                # the quotes don't enclose a value
+                return line.find(COMMENT_DELIMITER)
+            quote = None
+    if quote is not None:
+        # the quote is never closed
+        return line.find(COMMENT_DELIMITER)
+    return -1
 
 
 def process_comments(instance: Union[MessageSpecification, Field, Constant]) -> None:

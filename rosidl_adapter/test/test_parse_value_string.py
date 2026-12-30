@@ -57,6 +57,27 @@ def test_parse_value_string() -> None:
     assert value
 
 
+def test_parse_value_string_string_array_quotes() -> None:
+    # escaped quotes within an element
+    value = parse_value_string(Type('string[]'), r"""["a\"b\"c", 'it\'s']""")
+    assert value == ['a"b"c', "it's"]
+
+    # an escaped quote next to the closing quote
+    value = parse_value_string(Type('string[]'), r'["say \"hi\"", "\""]')
+    assert value == ['say "hi"', '"']
+
+    # the quotes around an element are only removed once
+    value = parse_value_string(Type('string[]'), """['"foo"', "'bar'", "'"]""")
+    assert value == ['"foo"', "'bar'", "'"]
+
+    # whitespace within the quotes is part of the element
+    value = parse_value_string(Type('string[]'), '[" foo ", bar , " "]')
+    assert value == [' foo ', 'bar', ' ']
+
+    with pytest.raises(ValueError):
+        parse_value_string(Type('string[]'), r'["foo\"]')
+
+
 def test_parse_value_string_not_implemented() -> None:
     with pytest.raises(NotImplementedError):
         parse_value_string(Type('pkg/Foo[]'), '')

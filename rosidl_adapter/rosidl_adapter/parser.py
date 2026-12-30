@@ -701,9 +701,8 @@ def parse_string_array_value_string(element_string: str,
                     raise ValueError('string [%s] incorrectly quoted\n%s' % (
                         element_string, value_strings))
                 else:
-                    value_string = element_string[1:end_quote_idx + 1]
-                    value_string = value_string.replace('\\' + quote, quote)
-                    value_strings.append(value_string)
+                    # keep the quotes, they are removed when the element is parsed
+                    value_strings.append(element_string[:end_quote_idx + 2])
                     element_string = element_string[end_quote_idx + 2:]
         if not quoted_value:
             next_comma_idx = element_string.find(',')
@@ -720,20 +719,15 @@ def parse_string_array_value_string(element_string: str,
 
 
 def find_matching_end_quote(string: str, quote: str) -> int:
-    # Given a string, walk it and find the next unescapted quote
-    # returns the index of the ending quote if successful, -1 otherwise
-    ending_quote_idx = -1
-    final_quote_idx = 0
-    while len(string) > 0:
-        ending_quote_idx = string[1:].find(quote)
-        if ending_quote_idx == -1:
-            return -1
-        if string[ending_quote_idx:ending_quote_idx + 2] != '\\%s' % quote:
+    # Given a string starting with a quote, walk it and find the next unescapted quote
+    # returns the index of the last character before the ending quote if successful,
+    # -1 otherwise
+    ending_quote_idx = string.find(quote, 1)
+    while ending_quote_idx != -1:
+        if string[ending_quote_idx - 1] != '\\':
             # found a matching end quote that is not escaped
-            return final_quote_idx + ending_quote_idx
-        else:
-            string = string[ending_quote_idx + 2:]
-            final_quote_idx = ending_quote_idx + 2
+            return ending_quote_idx - 1
+        ending_quote_idx = string.find(quote, ending_quote_idx + 1)
     return -1
 
 

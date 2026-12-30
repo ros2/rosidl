@@ -71,3 +71,56 @@ def test_parse_message_string() -> None:
     with pytest.raises(ValueError) as e:
         parse_message_string('pkg', 'Foo', 'bool FOO=1\nbool FOO=1')
     assert 'FOO' in str(e.value)
+
+
+def test_parse_message_string_comment_delimiter_in_string_value() -> None:
+    # a comment delimiter within a quoted string value is part of the value
+    msg_spec = parse_message_string('pkg', 'Foo', 'string foo "#ff0000"')
+    assert msg_spec.fields[0].default_value == '#ff0000'
+    assert msg_spec.fields[0].annotations['comment'] == []
+
+    msg_spec = parse_message_string('pkg', 'Foo', "string foo '#ff0000'  # the color")
+    assert msg_spec.fields[0].default_value == '#ff0000'
+    assert msg_spec.fields[0].annotations['comment'] == ['the color']
+
+    msg_spec = parse_message_string('pkg', 'Foo', 'string[] foo ["#a", \'b#\']  # two tags')
+    assert msg_spec.fields[0].default_value == ['#a', 'b#']
+    assert msg_spec.fields[0].annotations['comment'] == ['two tags']
+
+    msg_spec = parse_message_string('pkg', 'Foo', 'string FOO="# #"  # comment')
+    assert msg_spec.constants[0].value == '# #'
+    assert msg_spec.constants[0].annotations['comment'] == ['comment']
+
+    msg_spec = parse_message_string('pkg', 'Foo', 'string foo "a \\" # b"  # comment')
+    assert msg_spec.fields[0].default_value == 'a " # b'
+    assert msg_spec.fields[0].annotations['comment'] == ['comment']
+
+    # quotes which don't enclose a value don't hide the comment
+    msg_spec = parse_message_string('pkg', 'Foo', 'bool foo  # a "#quoted" comment')
+    assert msg_spec.fields[0].default_value is None
+    assert msg_spec.fields[0].annotations['comment'] == ['a "#quoted" comment']
+
+    msg_spec = parse_message_string('pkg', 'Foo', 'string foo "bar  # comment')
+    assert msg_spec.fields[0].default_value == '"bar'
+    assert msg_spec.fields[0].annotations['comment'] == ['comment']
+
+    msg_spec = parse_message_string('pkg', 'Foo', "string foo 'tis  # it's a comment")
+    assert msg_spec.fields[0].default_value == "'tis"
+    assert msg_spec.fields[0].annotations['comment'] == ["it's a comment"]
+
+
+def test_parse_message_string_constant_separator_in_default_value() -> None:
+    # a constant separator within a default value doesn't declare a constant
+    msg_spec = parse_message_string('pkg', 'Foo', 'string foo "a=1"')
+    assert len(msg_spec.constants) == 0
+    assert msg_spec.fields[0].name == 'foo'
+    assert msg_spec.fields[0].default_value == 'a=1'
+
+    msg_spec = parse_message_string('pkg', 'Foo', 'string[] foo ["a=1", "b=2"]')
+    assert len(msg_spec.constants) == 0
+    assert msg_spec.fields[0].default_value == ['a=1', 'b=2']
+
+    msg_spec = parse_message_string('pkg', 'Foo', 'string FOO = "a=1"')
+    assert len(msg_spec.fields) == 0
+    assert msg_spec.constants[0].name == 'FOO'
+    assert msg_spec.constants[0].value == 'a=1'
